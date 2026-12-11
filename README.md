@@ -1,5 +1,7 @@
 Grounded RAG Q&A
+
 Video Demo: https://youtu.be/MqFtylztYno
+
 Description:
 
 Grounded RAG Q&A is a command-line program that answers questions about a piece of text using only that text. The user pastes in some text, asks a question about it, and the program returns an answer drawn from the parts of the text that are relevant to the question. If nothing in the text is relevant, the program says so instead of guessing.
