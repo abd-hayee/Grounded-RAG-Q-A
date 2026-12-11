@@ -9,6 +9,7 @@ Grounded RAG Q&A is a command-line program that answers questions about a piece 
 Large language models are good at producing fluent answers, but they will also answer from their own general knowledge or invent details when they do not know something. This project uses a small retrieval-augmented generation (RAG) pipeline to limit that. Before the language model sees the question, the program finds the parts of the text that actually relate to it, and the model is instructed to answer from those parts alone.
 
 How to run it
+
 Install the dependencies with pip install -r requirements.txt.
 Set a Gemini API key in your terminal with export GEMINI_API_KEY="your-key".
 Run python project.py, paste your text at the first prompt, and type your question at the second.
@@ -17,6 +18,7 @@ The tests run with pytest test_project.py.
 
 How it works
 
+
 The program runs as a pipeline of five steps:
 
 Chunk the text into overlapping pieces of 500 characters.
@@ -24,7 +26,9 @@ Embed the question and each chunk with Google's gemini-embedding-2 model, which 
 Score each chunk by the cosine similarity between its vector and the question's vector.
 Select the chunks whose score is high enough.
 Answer with Google's gemini-3.5-flash model, which receives the question and the selected chunks along with an instruction to use nothing else.
+
 Files
+
 
 project.py contains the program:
 
@@ -42,6 +46,7 @@ requirements.txt lists the three libraries the project installs: numpy for the v
 
 Design choices
 
+
 Chunk size and overlap. 500 characters is small enough for each chunk to cover one idea, which makes its embedding more focused, and large enough to keep a few sentences of context together. The 50-character overlap reduces the chance that a sentence cut at a chunk boundary is lost from both sides. I split by characters rather than by sentences or tokens to keep the chunking simple and easy to test, at the cost of sometimes cutting a word in half.
 
 Cosine similarity. Cosine similarity compares the direction of two vectors and ignores their length, which is what matters when comparing the meaning of a long chunk with a short question. The function returns 0 for zero-length vectors to avoid dividing by zero.
@@ -53,6 +58,7 @@ Answering only from the context. The system instruction tells the model to use o
 Checking the API key first. main checks for the key before asking for any input, so the user finds out immediately rather than after typing their text. The check is inside main and not at the top of the file, so importing project.py for the tests does not depend on the key being set.
 
 Limitations
+
 The text must not contain line breaks. input() reads only up to the first newline, so pasting multiple lines would cut off the text and feed the next line in as the question.
 The program makes one API request per chunk, so very long texts are slow and can hit the API's rate limits.
 The thresholds were tuned on a small set of examples and may need adjusting for other kinds of text.
